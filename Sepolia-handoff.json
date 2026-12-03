@@ -1,0 +1,18 @@
+{
+  "network": "Sepolia",
+  "registrar": "0x091144EE3991Aa2b5Fb11E4003B6d28F42A8d547",
+  "contract": "0xaa717D94B9b0d30FD2b358E75c27bc802E74c7E2",
+  "deploymentTx": "0x3d2693601c50414fd288d12f1e17308b11b0e9d2eea98df9859c4f717695eff0",
+  "holder": "0x9C3D262f672555723e573f152C967624544aa5f3",
+  "fields": [
+    "G10-001",
+    "Demo Graduate",
+    "Computer Engineering",
+    "2026-12-01",
+    "3.75"
+  ],
+  "hash": "0x0f59ffab771468d54770ae0fe95f44c6572f59904121b68aa7da9c950c47463a",
+  "signature": "0x2579cdf88bd6c802b36a0100f09c8f4212294191f65524153334e13d1ab03c9f370b2e38927d02d7fcdbb2b51bc5aaf45b9f99a0f54acbc775f69fb1f49c74111b",
+  "issuanceTx": "0x83bec9fffd628a933637ccf25f94d04f31e3f96d0190b887a1fd8130ae3cd4c7",
+  "deploymentBlock": 12223655
+}

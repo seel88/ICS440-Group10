@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify a credential · KFUPM-2f001eab</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1>KFUPM-2f001eab <span>Credential Registry</span></h1>
+      <p>Check a Group 10 academic credential against Ethereum Sepolia, without contacting the registrar.</p>
+    </div>
+    <nav aria-label="Pages"><a href="index.html" aria-current="page">Verify</a><a href="registrar.html">Registrar</a></nav>
+  </div>
+</header>
+<div class="registry" id="registry" role="status"></div>
+
+<main>
+  <div>
+    <section class="sheet" aria-labelledby="lookup-h">
+      <h2 id="lookup-h">Look up a credential ID</h2>
+      <p class="hint">Shows whether the ID was issued, its current status and its on-chain history. It does not prove the holder's data is genuine.</p>
+      <form id="lookup-form" class="row" autocomplete="off">
+        <label for="lookup-id" hidden>Credential ID</label>
+        <input type="text" id="lookup-id" placeholder="e.g. G10-001" spellcheck="false">
+        <button type="submit" id="lookup-btn">Check status</button>
+      </form>
+    </section>
+
+    <section class="sheet" aria-labelledby="verify-h">
+      <h2 id="verify-h">Verify a credential</h2>
+      <p class="hint">Open the credential file or scan the QR code the holder gave you. The page recalculates the hash, compares it with the registry and checks the registrar's signature.</p>
+      <div class="actions">
+        <label class="button quiet" for="file" style="margin:0">Open credential file</label>
+        <input type="file" id="file" class="file-input" accept=".json,application/json">
+        <button type="button" class="quiet" id="scan-btn">Scan QR code</button>
+        <label class="button quiet" for="qr-image" style="margin:0">QR from image</label>
+        <input type="file" id="qr-image" class="file-input" accept="image/*">
+        <button type="button" class="quiet" id="sample-btn" hidden>Load sample G10-001</button>
+      </div>
+      <video id="scanner" class="scanner" playsinline muted hidden></video>
+      <p class="notice" id="load-notice" role="status"></p>
+
+      <form id="verify-form" autocomplete="off">
+        <label for="f0">Credential ID</label><input type="text" id="f0" spellcheck="false">
+        <label for="f1">Student name</label><input type="text" id="f1" spellcheck="false">
+        <label for="f2">Program</label><input type="text" id="f2" spellcheck="false">
+        <div class="pair">
+          <div><label for="f3">Graduation date</label><input type="text" id="f3" placeholder="YYYY-MM-DD" spellcheck="false"></div>
+          <div><label for="f4">GPA</label><input type="text" id="f4" placeholder="3.75" spellcheck="false"></div>
+        </div>
+        <label for="sig">Registrar signature <small>(65-byte hex)</small></label>
+        <textarea id="sig" spellcheck="false"></textarea>
+        <div class="actions"><button type="submit" id="verify-btn">Verify credential</button></div>
+      </form>
+    </section>
+  </div>
+
+  <section class="sheet" aria-live="polite" aria-labelledby="verdict-h" id="result">
+    <div class="verdict" id="verdict" data-state="idle">
+      <div class="seal" id="seal"></div>
+      <div>
+        <h2 id="verdict-h">Waiting for a credential</h2>
+        <p id="verdict-text">Look up an ID, or open a credential file to run the full check.</p>
+        <p class="subject" id="verdict-subject" hidden></p>
+      </div>
+    </div>
+    <ul class="checks" id="checks" hidden></ul>
+    <div id="record-box" hidden>
+      <h3>On-chain record</h3>
+      <dl class="record" id="record"></dl>
+      <h3>History</h3>
+      <ol class="timeline" id="history"></ol>
+    </div>
+    <div id="qr-box" hidden>
+      <h3>Share this credential</h3>
+      <div class="qr"><div id="qr"></div><p class="hint">Scanning this QR code loads the same fields and signature into any copy of this page.</p></div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="vendor/qrcode-generator.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/verify.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "CredentialRegistry.sol": {
+      "content": "// SPDX-License-Identifier: MIT\npragma solidity 0.8.24;\n\ncontract CredentialRegistry {\n    string public constant instCode = \"2f001eab\";\n    string public institutionName;\n    address public immutable registrar;\n\n    struct Credential {\n        bytes32 credentialHash;\n        address holder;\n        uint256 issuedAt;\n        uint256 revokedAt;\n    }\n\n    mapping(string => Credential) private records;\n    event InstitutionRegistered(address indexed registrar, string name, string code);\n    event CredentialIssued(string id, bytes32 credentialHash, address indexed holder, string code);\n    event CredentialRevoked(string id, string code);\n\n    constructor(string memory name) {\n        require(keccak256(bytes(name)) == keccak256(bytes(\"KFUPM-2f001eab\")), \"Wrong institution\");\n        institutionName = name;\n        registrar = msg.sender;\n        emit InstitutionRegistered(msg.sender, name, instCode);\n    }\n\n    modifier onlyRegistrar() {\n        require(msg.sender == registrar, \"Registrar only\");\n        _;\n    }\n\n    function issueCredential(string calldata id, bytes32 credentialHash, address holder)\n        external onlyRegistrar\n    {\n        require(bytes(id).length != 0 && credentialHash != bytes32(0) && holder != address(0), \"Invalid input\");\n        require(records[id].holder == address(0), \"ID already used\");\n        records[id] = Credential(credentialHash, holder, block.timestamp, 0);\n        emit CredentialIssued(id, credentialHash, holder, instCode);\n    }\n\n    function revokeCredential(string calldata id) external onlyRegistrar {\n        Credential storage record = records[id];\n        require(record.holder != address(0), \"Unknown ID\");\n        require(record.revokedAt == 0, \"Already revoked\");\n        record.revokedAt = block.timestamp;\n        emit CredentialRevoked(id, instCode);\n    }\n\n    function verifyCredential(string calldata id, bytes32 presentedHash)\n        external view returns (bool exists, bool active, bool hashMatches)\n    {\n        Credential storage record = records[id];\n        exists = record.holder != address(0);\n        active = exists && record.revokedAt == 0;\n        hashMatches = exists && record.credentialHash == presentedHash;\n    }\n\n    function getCredentialDetails(string calldata id)\n        external view returns (address issuer, Credential memory record)\n    {\n        record = records[id];\n        require(record.holder != address(0), \"Unknown ID\");\n        return (registrar, record);\n    }\n}\n"
+    }
+  },
+  "settings": {
+    "evmVersion": "paris",
+    "optimizer": {
+      "enabled": false
+    },
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode.object"
+        ]
+      }
+    }
+  }
+}

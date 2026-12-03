@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registrar · KFUPM-2f001eab</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1>KFUPM-2f001eab <span>Registrar</span></h1>
+      <p>Issue and revoke Group 10 credentials. Every action is signed in MetaMask by the registrar wallet.</p>
+    </div>
+    <nav aria-label="Pages"><a href="index.html">Verify</a><a href="registrar.html" aria-current="page">Registrar</a></nav>
+  </div>
+</header>
+<div class="registry" id="registry" role="status"></div>
+
+<main class="single">
+  <div>
+    <section class="sheet" aria-labelledby="wallet-h">
+      <h2 id="wallet-h">Registrar wallet</h2>
+      <p class="hint">Only the account that deployed the registry can issue or revoke. Other accounts can run a free dry run that shows the contract refusing them.</p>
+      <div class="actions" style="margin-top:0"><button type="button" id="connect">Connect MetaMask</button></div>
+      <p class="wallet" id="wallet">Not connected.</p>
+    </section>
+
+    <section class="sheet" aria-labelledby="issue-h">
+      <h2 id="issue-h">Issue a credential</h2>
+      <p class="hint">The student's data stays off-chain. Only its salted hash and the holder's address are written to the registry. Each ID can be issued once.</p>
+      <form id="issue-form" autocomplete="off">
+        <label for="i-id">Credential ID</label><input type="text" id="i-id" placeholder="G10-002" spellcheck="false">
+        <label for="i-name">Student name</label><input type="text" id="i-name" spellcheck="false">
+        <label for="i-program">Program</label><input type="text" id="i-program" value="Computer Engineering" spellcheck="false">
+        <div class="pair">
+          <div><label for="i-date">Graduation date</label><input type="date" id="i-date"></div>
+          <div><label for="i-gpa">GPA <small>(0.00–4.00)</small></label><input type="text" id="i-gpa" inputmode="decimal" placeholder="3.50"></div>
+        </div>
+        <label for="i-holder">Holder's wallet address</label><input type="text" id="i-holder" class="mono" placeholder="0x…" spellcheck="false">
+        <label>What gets hashed</label>
+        <div class="preimage" id="preimage">Fill in the fields to see the exact hashed text.</div>
+        <div class="actions"><button type="submit" id="issue-btn" disabled>Sign and issue</button></div>
+      </form>
+      <ol class="steps" id="issue-steps" hidden>
+        <li data-step="check">Check the ID is unused</li>
+        <li data-step="sign">Sign the credential hash in MetaMask</li>
+        <li data-step="send">Approve the issue transaction in MetaMask</li>
+        <li data-step="wait">Wait for confirmation on Sepolia</li>
+      </ol>
+      <p class="notice" id="issue-notice" role="status"></p>
+      <div id="issued-box" hidden>
+        <div class="actions"><button type="button" class="quiet" id="download-btn">Download credential file</button><a class="button quiet" id="verify-link" href="index.html">Open in verifier</a></div>
+        <div class="qr"><div id="issued-qr"></div><p class="hint">Give the holder this file or QR code. A verifier needs it to prove the data is genuine.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section class="sheet" aria-labelledby="revoke-h">
+      <h2 id="revoke-h">Revoke a credential</h2>
+      <p class="hint">Revocation is permanent. The record and its history stay on-chain, but verifiers will see it as revoked.</p>
+      <form id="revoke-form" autocomplete="off">
+        <label for="r-id">Credential ID</label>
+        <div class="row"><input type="text" id="r-id" spellcheck="false"><button type="button" class="quiet" id="r-check" disabled>Check status</button></div>
+        <dl class="record" id="r-record" style="margin-top:1rem" hidden></dl>
+        <label class="check"><input type="checkbox" id="r-confirm"> I understand this cannot be undone.</label>
+        <div class="actions"><button type="submit" class="danger" id="revoke-btn" disabled>Revoke credential</button></div>
+      </form>
+      <ol class="steps" id="revoke-steps" hidden>
+        <li data-step="check">Check the credential is active</li>
+        <li data-step="send">Approve the revoke transaction in MetaMask</li>
+        <li data-step="wait">Wait for confirmation on Sepolia</li>
+      </ol>
+      <p class="notice" id="revoke-notice" role="status"></p>
+    </section>
+
+    <section class="sheet" aria-labelledby="mine-h">
+      <h2 id="mine-h">Issued from this browser</h2>
+      <p class="hint">Credential files are kept here in case a download is missed. Clearing browser data removes them.</p>
+      <table class="issued"><thead><tr><th>ID</th><th>Transaction</th><th></th></tr></thead><tbody id="mine"></tbody></table>
+    </section>
+  </div>
+</main>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="vendor/qrcode-generator.js"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/registrar.js"></script>
+</body>
+</html>
