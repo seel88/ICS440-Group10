@@ -1,11 +1,43 @@
-/* Public verifier page. Needs no wallet: reads go through a public Sepolia RPC. */
+/* Public verification reads through a Sepolia RPC. MetaMask is used only for the optional fee. */
 (function () {
   'use strict';
   const { $, el } = G10UI;
   let reg = null, loaded = null, busy = false, run = 0;
+  let payingFee = false, feeEligible = false, feeSubmitted = false;
   const fieldIds = ['f0', 'f1', 'f2', 'f3', 'f4'];
 
   $('seal').append(G10UI.sealSVG());
+  $('fee-amount').textContent = G10Fee.amount + ' Sepolia ETH';
+
+  function updateFeeButton() {
+    $('fee-btn').disabled = busy || payingFee || feeSubmitted || !feeEligible;
+  }
+
+  $('fee-btn').addEventListener('click', async () => {
+    if (busy || payingFee || feeSubmitted || !feeEligible) return;
+    const status = $('fee-status');
+    payingFee = true;
+    updateFeeButton();
+    status.className = 'notice';
+    status.textContent = 'Approve the optional transfer in MetaMask.';
+    let tx;
+    try {
+      tx = await G10Fee.send(window.ethereum, reg.registrar);
+      feeSubmitted = true;
+      status.replaceChildren('Submitted on Sepolia. Awaiting confirmation. ', G10UI.txLink(tx.hash));
+      const receipt = await tx.wait(1, 90000);
+      if (!receipt || receipt.status !== 1) throw new Error('Transfer did not confirm.');
+      status.className = 'notice ok';
+      status.replaceChildren('Fee confirmed on Sepolia in block ' + receipt.blockNumber + '. ', G10UI.txLink(receipt.hash));
+    } catch (e) {
+      status.className = 'notice error';
+      status.replaceChildren(tx ? 'Check the transfer status on Etherscan. ' : G10Core.errorText(e));
+      if (tx) status.append(G10UI.txLink(tx.hash));
+    } finally {
+      payingFee = false;
+      updateFeeButton();
+    }
+  });
 
   const HEAD = {
     VALID: ['Authentic credential', 'The data matches the registry record, the credential is active, and the registrar\'s wallet signed it.'],
@@ -32,7 +64,8 @@
 
   function setBusy(on, what) {
     busy = on;
-    document.querySelectorAll('button, #file, #qr-image').forEach(b => { b.disabled = on || (!reg && b.id !== 'scan-btn'); });
+    document.querySelectorAll('button:not(#fee-btn), #file, #qr-image').forEach(b => { b.disabled = on || (!reg && b.id !== 'scan-btn'); });
+    updateFeeButton();
     if (on) { $('verdict-h').dataset.what = what; setVerdict('busy'); }
   }
 
@@ -45,6 +78,12 @@
 
   function clearResult() {
     run++;
+    feeEligible = false;
+    if (!payingFee && !feeSubmitted) {
+      $('fee-box').hidden = true;
+      $('fee-status').textContent = '';
+    }
+    updateFeeButton();
     $('checks').hidden = true; $('record-box').hidden = true; $('qr-box').hidden = true;
   }
 
@@ -97,6 +136,10 @@
         el('span', { class: 'mark', 'aria-label': c.ok ? 'passed' : 'failed' }, c.ok ? '✓' : '✕'),
         el('span', { class: 'label' }, c.label), el('span', { class: 'detail' }, c.detail))));
       if (r.verdict === 'VALID') {
+        if (G10_CONFIG.chainId === 11155111) {
+          feeEligible = true;
+          $('fee-box').hidden = false;
+        }
         $('qr-box').hidden = false;
         G10UI.renderQR($('qr'), G10Core.qrPayload(f, presented.signature));
       }

@@ -75,6 +75,12 @@
       <h3>History</h3>
       <ol class="timeline" id="history"></ol>
     </div>
+    <div id="fee-box" hidden>
+      <h3>Optional verification fee</h3>
+      <p class="hint">Pay the registrar <strong id="fee-amount"></strong> plus network gas from a separate verifier wallet. Ordinary verification is free.</p>
+      <div class="actions"><button type="button" id="fee-btn">Pay with MetaMask</button></div>
+      <p class="notice" id="fee-status" role="status"></p>
+    </div>
     <div id="qr-box" hidden>
       <h3>Share this credential</h3>
       <div class="qr"><div id="qr"></div><p class="hint">Scanning this QR code loads the same fields and signature into any copy of this page.</p></div>
@@ -88,6 +94,7 @@
 <script src="js/config.js"></script>
 <script src="js/core.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/fee.js"></script>
 <script src="js/verify.js"></script>
 </body>
 </html>
